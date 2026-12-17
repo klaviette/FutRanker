@@ -25,6 +25,7 @@ Each page is its own HTML entry, registered in `build.rolldownOptions.input` in 
 | `/` | `index.html` | `src/home/main.jsx` → `Home.jsx` | Hub: title, list of module cards |
 | `/goat/` | `goat/index.html` | `src/main.jsx` → `App.jsx` | The GOAT Calculator (original app) |
 | `/series-odds/` | `series-odds/index.html` | `src/series/main.jsx` → `SeriesOdds.jsx` | Series-State Odds Calculator |
+| `/daily-games/` | `daily-games/index.html` | `src/daily/main.jsx` → `DailyStacker.jsx` | Daily Game Stacker |
 
 Links between pages are plain `<a href>` to absolute folder paths (`/goat/`, `/series-odds/`, `/`) —
 no router. Each tool page has a "← All tools" link (`.home-link` in `src/index.css`).
@@ -61,6 +62,20 @@ Ranks footballers by user-weighted accolade categories.
 - `scoring.js`: each stat is normalised to % of the pool's max, multiplied by weight, summed.
 - `WeightPanel` (presets, randomize, grouped sliders), `RankPanel` (top 10, confederation/position
   filter popover, drag-to-reorder), `RankRow`, `DisclaimerPanel`.
+- Drag-to-reorder (`RankPanel`) is a custom pointer-events implementation (not HTML5 DnD — native
+  drag images are forced semi-transparent). Key rules, each fixing a real bug:
+  - Handlers are created once in a `useState` initializer and read only refs (`session`,
+    `orderRef`), so the same functions are added/removed on `window` and unmount can always end a drag.
+  - 4px movement threshold before a press becomes a drag; one pointer at a time (`pointerId` checked).
+  - Drop slot is computed from `offsetTop`/`offsetHeight` (layout, ignores FLIP transforms) —
+    `.rank-list` is `position: relative` for this. Using `getBoundingClientRect` made it flicker.
+  - The dragged row stays mounted as a same-height placeholder (`.rank-row--dragging`, children
+    `visibility: hidden`), keeping the pressed handle in the DOM so touch keeps streaming events.
+  - A rAF loop runs while dragging for edge auto-scroll + retargeting. Escape / `pointercancel`
+    restore the original order; window blur keeps it; new `ranked` props or unmount end the drag.
+  - Handle is a `<button>`: ArrowUp/ArrowDown/Home/End reorder from the keyboard; moves are announced
+    in a `role="status"` live region (`.visually-hidden` in `index.css`).
+  - Tests fake row layout by stubbing `HTMLElement.prototype.offsetTop/offsetHeight`.
 
 ## Series-State Odds Calculator (`src/series/`, `src/utils/seriesOdds.js`)
 
@@ -139,6 +154,48 @@ Rules / semantics:
   (each pair of games ends it with p²+q²), summed until the tail is negligible.
 - Performance matters: an earlier Map/string-keyed version stuttered (~60ms per change at best of 99).
   Keep these array-based and avoid calling `seriesOdds` per chart point.
+
+## Daily Game Stacker (`src/daily/`)
+
+Hub card blurb is the owner's wording: "Consolidate your daily games." Uses the GOAT logo
+(`GoatCalcLogo.png`) on the card, page header and favicon, as requested. Layout follows the owner's
+sketch: one column — **webview of the current game**, then the **queue**, then a dashed **+** card.
+
+- **Queue model:** `games` (saved, ordered) is the stack. Today's queue = games not done today
+  (`queueOf`): the first is *current* (shown in the webview), the rest are *Up next*. "Mark complete"
+  pops the current game (adds it to `day.done`) and the next comes into view; completed games list
+  below with Undo, and all return at local midnight. "Skip for now" moves current to the back;
+  "Play now" moves a queued game in front of current (`moveBefore`).
+- **Webview:** an `<iframe>` keyed by game id, sandboxed *without* `allow-top-navigation` so a game
+  can't navigate our page away (frame-busting). Fullscreen uses the Fullscreen API on the stage
+  (toolbar stays visible, so you can complete → next game without leaving fullscreen); falls back to a
+  fixed CSS "fill" mode (Esc exits) where the API is unavailable (e.g. iOS Safari).
+- **Embedding limits:** many games refuse to be framed and the browser can't tell us.
+  `BLOCKS_EMBEDDING` (host or subdomain) lists known ones — NYT, Bandle, Contexto, Who Are Ya
+  (playfootball.games), gamedle, krillion.io, magnitudle.net/.app, and teuteuf.fr (Worldle loads but
+  shows a "this site stole it" notice, so we respect it). Those show an "open in a new tab" card
+  instead. For sites not on the list, a hint bar under the view ("Blank page or 'refused to connect'?")
+  sets a saved per-game `external: true` flag (undo: "Try showing it here again"); `showsInPage(game)`
+  combines both. The iframe's `load` event fires even when a site refuses, so there's no automatic
+  detection. Checked Dec 2026 via response headers and by loading in Chrome.
+- **Default stack (owner's choice, in order):** Connections, Krillion, Magnitudle
+  (`magnitudle.com/size-it-up`, owner's pick), Bandle, Daily 360 (`daily360.app`), Contexto,
+  Onepiecedle, LoLdle, Pyralinks. Magnitudle and Daily 360 embed; the rest open in a new tab because
+  their sites forbid framing (LoLdle/Onepiecedle load but show a "non-official website" notice, so
+  the whole *dle.net network is on the blocked list). Magnitudle and Daily 360 have clone sites —
+  see the comment on `DEFAULT_GAMES` for why these URLs were chosen. Every game also has
+  "Open in new tab". Framed games may not keep their own stats (browsers partition third-party storage).
+- **Queue reorder:** `src/shared/useDragReorder.js` — a reusable hook with the same safeguards as the
+  GOAT RankPanel drag (see above; RankPanel still has its own copy). Only the *Up next* slots are
+  reordered (`reorderUpcoming`); completed/current keep their slots. The list must be
+  `position: relative`; placeholder = `.is-dragging`, ghost = `.dg-qrow--ghost`.
+- **Adding:** the + card opens a link (+ optional name) form; `normalizeUrl` adds https:// and allows
+  only http/https. Remove with × on a queued row; "Restore default games" re-adds missing defaults.
+- **Storage:** `dailyStore.js` persists `{ games, day: { date, done } }` in `localStorage` key
+  `dailyStacker.v2` (v1 held the pre-launch default stack). `day` is tied to the viewer's *local* date (`todayKey`) and resets at midnight
+  (also checked on focus/visibility and every minute). Invalid saved data → defaults. A saved game
+  whose id matches a `DEFAULT_GAMES` entry always takes that entry's current name/URL on load (they
+  aren't user-editable), so fixing a default link reaches existing stacks without a key bump.
 
 ## Tests
 

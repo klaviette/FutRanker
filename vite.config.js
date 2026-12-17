@@ -13,6 +13,7 @@ export default defineConfig({
         main: resolve(import.meta.dirname, 'index.html'),
         goat: resolve(import.meta.dirname, 'goat/index.html'),
         seriesOdds: resolve(import.meta.dirname, 'series-odds/index.html'),
+        dailyGames: resolve(import.meta.dirname, 'daily-games/index.html'),
       },
     },
   },

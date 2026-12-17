@@ -21,14 +21,18 @@ describe('RankRow', () => {
     expect(screen.getByText('87')).toBeInTheDocument() // gauge span
   })
 
-  it('renders nothing but the list item when dragging', () => {
-    render(<RankRow player={player} rank={1} onHandlePointerDown={() => {}} rowRef={() => {}} isDragging={true} />)
-    expect(screen.queryByText('Test Player')).not.toBeInTheDocument()
+  it('stays rendered as a placeholder (hidden by CSS) while dragging', () => {
+    const { container } = render(
+      <RankRow player={player} rank={1} onHandlePointerDown={() => {}} rowRef={() => {}} isDragging={true} />
+    )
+    expect(container.querySelector('li')).toHaveClass('rank-row--dragging')
+    // The pressed handle must stay in the DOM so touch pointer events keep arriving.
+    expect(container.querySelector('.drag-handle')).toBeInTheDocument()
   })
 
   it('toggles the breakdown open state when the info button is clicked', () => {
     render(<RankRow player={player} rank={1} onHandlePointerDown={() => {}} rowRef={() => {}} isDragging={false} />)
-    const toggle = screen.getByRole('button')
+    const toggle = screen.getByRole('button', { name: /stats/ })
     expect(toggle).not.toHaveClass('open')
     fireEvent.click(toggle)
     expect(toggle).toHaveClass('open')

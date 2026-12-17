@@ -9,3 +9,12 @@ describe('Home', () => {
     expect(link).toHaveAttribute('href', '/goat/')
   })
 })
+
+describe('Home modules', () => {
+  it('links to the Daily Game Stacker with its description', () => {
+    render(<Home />)
+    const link = screen.getByRole('link', { name: /Daily Game Stacker/i })
+    expect(link).toHaveAttribute('href', '/daily-games/')
+    expect(link).toHaveTextContent('Consolidate your daily games.')
+  })
+})

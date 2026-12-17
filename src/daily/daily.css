@@ -1,0 +1,127 @@
+/* Daily Game Stacker — page styles (dg-*), on top of the shared theme in index.css */
+
+.dg-wrap > * + *{ margin-top: 20px; }
+
+/* ── Current game (webview) ── */
+.dg-stage{ padding: 0; overflow: hidden; display: flex; flex-direction: column; }
+.dg-bar{
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 14px 16px; border-bottom: 1px solid var(--border);
+}
+.dg-bar-title{ display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.dg-now{ font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--amber); }
+.dg-bar-name{ font-family: 'Oswald', sans-serif; font-weight: 600; font-size: 22px; letter-spacing: 0.03em; text-transform: uppercase; line-height: 1.1; }
+.dg-bar-meta{ font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--chalk-faint); }
+.dg-bar-actions{ display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.dg-bar-actions .filter-btn{ text-decoration: none; padding: 7px 12px; }
+.dg-bar-actions .filter-btn:disabled{ opacity: 0.4; cursor: not-allowed; border-color: var(--border); color: var(--chalk-faint); }
+.dg-complete{ font-weight: 600; }
+
+.dg-view{ position: relative; height: min(72vh, 780px); min-height: 420px; background: #fff; }
+.dg-view iframe{ position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; background: #fff; }
+.dg-loading{
+  position: absolute; inset: 0; margin: 0; display: grid; place-items: center;
+  background: var(--bg-1); color: var(--chalk-dim); font-size: 14px;
+}
+.dg-view--external{
+  background: rgba(0,0,0,0.2); display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 12px; padding: 32px 24px; text-align: center; height: auto; min-height: 300px;
+}
+.dg-external-title{ margin: 0; font-family: 'Oswald', sans-serif; font-weight: 600; font-size: 20px; text-transform: uppercase; letter-spacing: 0.04em; }
+.dg-view--external .dg-empty{ max-width: 460px; }
+.dg-external-open{ text-decoration: none; font-weight: 600; padding: 10px 18px; font-size: 13px; }
+
+/* Fullscreen (real) and fallback fill mode: the stage takes the whole screen. */
+.dg-stage.is-expanded{ border-radius: 0; border: 0; background: var(--bg-0); }
+.dg-stage.is-expanded .dg-view{ flex: 1; height: auto; min-height: 0; }
+.dg-stage:fullscreen{ width: 100vw; height: 100vh; }
+.dg-stage.is-fill{ position: fixed; inset: 0; z-index: 900; }
+body.dg-no-scroll{ overflow: hidden; }
+
+.dg-stage--done{ padding: 32px 24px; text-align: center; }
+.dg-done-title{ margin: 0 0 8px; font-family: 'Oswald', sans-serif; font-weight: 700; font-size: 26px; text-transform: uppercase; color: var(--amber-2); }
+
+/* ── Queue ── */
+.dg-section-title{
+  display: flex; align-items: center; gap: 8px; margin: 0 0 10px;
+  font-family: 'IBM Plex Mono', monospace; font-weight: 500; font-size: 11.5px;
+  letter-spacing: 0.16em; text-transform: uppercase; color: var(--chalk-faint);
+}
+.dg-count{ font-size: 10.5px; color: var(--chalk-dim); border: 1px solid var(--border); border-radius: 999px; padding: 1px 8px; letter-spacing: 0; }
+
+/* position: relative so rows' offsetTop is measured from the list (drop slot) */
+.dg-qlist{ position: relative; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.dg-qrow{
+  display: flex; align-items: center; gap: 12px;
+  background: var(--glass); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--border); border-radius: var(--radius-md);
+  padding: 12px 14px;
+  transition: border-color .15s;
+}
+.dg-qrow:hover{ border-color: var(--border-strong); }
+.dg-qrow.is-dragging{ background: rgba(242,239,230,0.02); border: 1px dashed var(--border-strong); backdrop-filter: none; }
+.dg-qrow.is-dragging > *{ visibility: hidden; }
+.dg-qrow--ghost{ background: #16241B; border-color: var(--border-strong); box-shadow: 0 16px 32px rgba(0,0,0,0.5); }
+.dg-qnum{ font-family: 'Oswald', sans-serif; font-weight: 700; font-size: 15px; color: var(--chalk-faint); width: 18px; text-align: center; flex-shrink: 0; }
+
+.dg-game{ flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.dg-name{ font-size: 15px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dg-host{ font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; color: var(--chalk-faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dg-qactions{ display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.dg-remove{ font-size: 14px; line-height: 1; }
+.dg-remove:hover{ border-color: #E06A5A; color: #F08D7E; }
+
+.dg-add-row{
+  display: grid; place-items: center; width: 100%; margin-top: 8px; padding: 12px;
+  background: transparent; border: 1px dashed var(--border-strong); border-radius: var(--radius-md);
+  color: var(--chalk-dim); font-size: 22px; line-height: 1; cursor: pointer;
+  transition: border-color .15s, color .15s, background .15s;
+}
+.dg-add-row:hover, .dg-add-row:focus-visible{ border-color: var(--amber); color: var(--amber-2); background: rgba(232,163,61,0.06); outline: none; }
+
+.dg-add{
+  margin-top: 8px; padding: 14px; border: 1px dashed var(--amber); border-radius: var(--radius-md);
+  background: rgba(232,163,61,0.05);
+}
+.dg-add-title{
+  display: block; margin-bottom: 10px;
+  font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--chalk-faint);
+}
+.dg-add-fields{ display: flex; flex-wrap: wrap; gap: 8px; }
+.dg-input{
+  flex: 1 1 180px; min-width: 0;
+  background: rgba(0,0,0,0.2); color: var(--chalk);
+  border: 1px solid var(--border-strong); border-radius: 8px;
+  padding: 8px 10px; font: 13px 'Inter', sans-serif;
+}
+.dg-input:focus{ outline: none; border-color: var(--amber); }
+.dg-error{ margin: 8px 0 0; font-size: 12px; color: #F08D7E; }
+
+.dg-completed .dg-qrow{ background: rgba(242,239,230,0.02); backdrop-filter: none; }
+.dg-check{ width: 18px; text-align: center; color: var(--amber-2); font-weight: 700; flex-shrink: 0; }
+.dg-completed .dg-name{ color: var(--chalk-dim); text-decoration: line-through; text-decoration-color: var(--chalk-faint); }
+
+.dg-empty{ margin: 0; font-size: 13px; line-height: 1.6; color: var(--chalk-dim); }
+.dg-help .note{ margin-top: 0; padding-top: 0; border-top: none; }
+.dg-help .preset-btn{ margin-top: 14px; }
+
+@media (max-width: 600px){
+  .dg-view{ height: 70vh; min-height: 360px; }
+  .dg-bar-actions{ width: 100%; }
+  .dg-complete{ margin-left: auto; }
+}
+
+/* "Doesn't load here?" escape hatch under the game view */
+.dg-blocked-hint{
+  margin: 0; padding: 8px 16px; border-top: 1px solid var(--border);
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px;
+  font-size: 12px; color: var(--chalk-faint);
+}
+.dg-link-btn{
+  background: none; border: none; padding: 0; cursor: pointer;
+  font: 600 12px 'Inter', sans-serif; color: var(--amber-2);
+  text-decoration: underline; text-underline-offset: 3px;
+}
+.dg-link-btn:hover, .dg-link-btn:focus-visible{ color: var(--amber); outline: none; }
+.dg-view--external .dg-link-btn{ margin-top: 4px; }

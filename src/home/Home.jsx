@@ -19,6 +19,14 @@ const MODULES = [
     tags: ['Probability', 'Best-of-N'],
     icon: seriesLogo,
   },
+  {
+    id: '03',
+    title: 'Daily Game Stacker',
+    href: '/daily-games/',
+    blurb: 'Consolidate your daily games.',
+    tags: ['Daily', 'Tracker'],
+    icon: goatLogo,
+  },
 ]
 
 export default function Home() {
